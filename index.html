@@ -316,6 +316,7 @@ async function syncCloud(){
 }
 function queueCloudSave(){
   if(!currentUser||!cloudReady)return;
+  const status=$('#cloudStatus');if(status)status.textContent='☁️ Sincronizando...';
   clearTimeout(cloudSaveTimer);
   cloudSaveTimer=setTimeout(syncCloud,650);
 }
@@ -647,14 +648,24 @@ function viewService(id){
 document.addEventListener('click',e=>{const pg=e.target.closest('[data-page]');if(pg){showPage(pg.dataset.page);return}const go=e.target.closest('[data-go]');if(go){showPage(go.dataset.go);return}const act=e.target.closest('[data-action]');if(!act)return;const a=act.dataset.action,id=act.dataset.id;if(a==='new-service')serviceForm();if(a==='edit-sale')saleForm(id);if(a==='view-sale')viewSale(id);if(a==='receive-sale')receiveSale(id);if(a==='view-service')viewService(id);if(a==='edit-service')editEntry(id);if(a==='advance-service')advanceService(id);if(a==='service-update')serviceUpdateForm(id);if(a==='add-payment')addPayment(id);if(a==='sale-pay')addSalePayment(id);if(a==='receive-service')receiveService(id);});
 $('#dashboardNewService').addEventListener('click',()=>serviceForm());$('#quickNew').addEventListener('click',()=>serviceForm());$('#newServiceBtn').addEventListener('click',()=>serviceForm());$('#newSaleBtn').addEventListener('click',()=>saleForm());$('#saleSearch').addEventListener('input',renderSales);$('#saleStatus').addEventListener('change',renderSales);document.addEventListener('click',e=>{if(e.target.closest('#closeModal,.close,[data-close-modal],[aria-label="Fechar"]')){e.preventDefault();closeModal()}});$('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalBackdrop').classList.contains('open'))closeModal()});document.addEventListener('dblclick',e=>{if(e.cancelable)e.preventDefault()},{passive:false});let lastTouchEnd=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<=300&&e.cancelable)e.preventDefault();lastTouchEnd=now},{passive:false});$('#serviceSearch').addEventListener('input',renderServices);$('#serviceStatus').addEventListener('change',renderServices);$('#paymentSearch').addEventListener('input',renderPayments);$('#completedTypeFilter').addEventListener('change',renderCompletedRecords);
 // Atualiza os dados sempre que o site abre, retorna ao primeiro plano ou muda em outra aba.
-function refreshFromStorage(){
-  if(currentUser&&cloudReady){
-    // Recarrega o armazenamento local apenas se a atualização veio de outra aba do mesmo navegador.
-    const latest=readStoredData();
-    if(hasRecords(latest)){data=mergePayload(data,latest);render()}
-  }
+async function refreshFromCloud(){
+  if(!currentUser||!cloudReady)return;
+  try{
+    const {data:row,error}=await sbClient.from('sos_assistec_data').select('payload').eq('id',currentUser.id).maybeSingle();
+    if(error)throw error;
+    if(row?.payload){
+      const merged=mergePayload(row.payload,data);
+      data=merged;
+      localStorage.setItem(KEY,JSON.stringify(data));
+      render();
+      if(JSON.stringify(merged)!==JSON.stringify(cleanPayload(row.payload)))queueCloudSave();
+    }
+  }catch(error){console.error('Falha ao atualizar dados da nuvem:',error)}
 }
-window.addEventListener('storage',event=>{if(event.key===KEY&&currentUser&&cloudReady)refreshFromStorage()});
+window.addEventListener('pageshow',()=>refreshFromCloud());
+window.addEventListener('focus',()=>refreshFromCloud());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFromCloud()});
+window.addEventListener('storage',event=>{if(event.key===KEY&&currentUser&&cloudReady)refreshFromCloud()});
 $('#showSignup').addEventListener('click',()=>setAuthMode('signup'));
 $('#showLogin').addEventListener('click',()=>setAuthMode('login'));
 $('#authForm').addEventListener('submit',async event=>{
