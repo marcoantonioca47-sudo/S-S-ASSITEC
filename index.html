@@ -216,6 +216,37 @@ body.auth-open{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;ove
   .auth-box form{gap:10px}
 }
 
+
+/* Painel inicial ampliado */
+.dashboard-extra{margin-top:24px}
+.dashboard-kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dashboard-panel-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:14px;margin-top:15px}
+.dashboard-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dashboard-chart{height:190px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+.dashboard-chart-col{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.dashboard-chart-col small{font-size:10px;color:#cbd5e1;text-align:center;overflow-wrap:anywhere}
+.dashboard-chart-col b{font-size:11px;text-transform:capitalize;color:var(--muted)}
+.dashboard-chart-track{height:125px;width:100%;display:flex;align-items:flex-end;background:#202735;border-radius:8px;overflow:hidden}
+.dashboard-chart-track i{display:block;width:100%;min-height:3px;background:linear-gradient(180deg,#f87171,#b91c1c);border-radius:7px 7px 2px 2px}
+.dashboard-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dashboard-shortcuts button{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;text-align:left;column-gap:9px;padding:12px;background:#202735;border:1px solid #303b4d;border-radius:12px;color:#f4f6fb}
+.dashboard-shortcuts button>span{grid-row:1/3;font-size:22px;text-align:center}
+.dashboard-shortcuts button b{font-size:12px}
+.dashboard-shortcuts button small{font-size:10px;color:var(--muted)}
+.dashboard-shortcuts button:active{background:#38232b}
+@media(max-width:1000px){.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .dashboard-panel-grid,.dashboard-recent-grid{grid-template-columns:minmax(0,1fr)}
+ .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .dashboard-kpis .stat{padding:12px}
+ .dashboard-kpis .stat strong{font-size:clamp(18px,5vw,24px)}
+ .dashboard-kpis .stat-top{font-size:10px}
+ .dashboard-chart{height:170px;gap:6px}
+ .dashboard-chart-track{height:105px}
+ .dashboard-chart-col small{font-size:9px}
+ .dashboard-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body class="auth-open">
@@ -256,6 +287,32 @@ body.auth-open{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;ove
 </div>
 <div class="section-head"><div><h2>Serviços pendentes a fazer</h2><p>Somente serviços em andamento ou aguardando peça.</p></div><button class="btn btn-primary" id="dashboardNewService">＋ Novo serviço</button></div>
 <div class="list" id="pendingServices"></div>
+<div class="dashboard-extra">
+  <div class="section-head"><div><h2>Resumo da operação</h2><p>Indicadores atualizados com seus registros.</p></div></div>
+  <div class="stats dashboard-kpis">
+    <div class="stat"><div class="stat-top">Aparelhos vendidos <span class="stat-icon">📱</span></div><strong id="dashSalesCount">0</strong><small>Vendas cadastradas</small></div>
+    <div class="stat"><div class="stat-top">Serviços concluídos <span class="stat-icon">✓</span></div><strong id="dashCompletedCount">0</strong><small>Entregues ao cliente</small></div>
+    <div class="stat"><div class="stat-top">Contas em atraso <span class="stat-icon">⚠️</span></div><strong id="dashOverdueCount">0</strong><small>Serviços com saldo vencido</small></div>
+    <div class="stat"><div class="stat-top">Despesas registradas <span class="stat-icon">−</span></div><strong id="dashExpensesTotal">R$ 0,00</strong><small>Total lançado em despesas</small></div>
+  </div>
+  <div class="dashboard-panel-grid">
+    <div class="panel"><div class="panel-head"><div><h3>Movimento dos últimos 6 meses</h3><small>Serviços + vendas</small></div></div><div id="dashboardMonthlyChart" class="dashboard-chart"></div></div>
+    <div class="panel"><div class="panel-head"><div><h3>Acesso rápido</h3><small>Principais áreas</small></div></div>
+      <div class="dashboard-shortcuts">
+        <button data-go="services"><span>🛠</span><b>Serviços</b><small>Ordens e andamento</small></button>
+        <button data-go="sales"><span>📱</span><b>Vendas</b><small>Aparelhos vendidos</small></button>
+        <button data-go="payments"><span>💳</span><b>Financeiro</b><small>Recebimentos e fiados</small></button>
+        <button data-go="stock"><span>▣</span><b>Estoque</b><small>Peças e movimentações</small></button>
+        <button data-go="expenses"><span>−</span><b>Despesas</b><small>Custos da assistência</small></button>
+        <button data-go="reports"><span>▤</span><b>Relatórios</b><small>Resumo e backup</small></button>
+      </div>
+    </div>
+  </div>
+  <div class="dashboard-panel-grid dashboard-recent-grid">
+    <div class="panel"><div class="panel-head"><div><h3>Serviços recentes</h3><small>Últimas ordens cadastradas</small></div><button class="mini-btn" data-go="services">Ver todos</button></div><div class="list" id="dashboardRecentServices"></div></div>
+    <div class="panel"><div class="panel-head"><div><h3>Vendas recentes</h3><small>Últimos aparelhos registrados</small></div><button class="mini-btn" data-go="sales">Ver todas</button></div><div class="list" id="dashboardRecentSales"></div></div>
+  </div>
+</div>
 </section>
 <section class="page" id="page-services">
 <p class="page-intro">Cadastre reparos de celulares e eletrônicos, acompanhe o andamento e controle a entrada e o saldo restante.</p>
@@ -504,16 +561,30 @@ function dueInfo(s){if(!s.dueDate||balance(s)<=0)return {text:balance(s)<=0?'Qui
 function showPage(name){const titles={dashboard:'Visão geral',services:'Serviços',sales:'Vendas de aparelhos',payments:'Fiados e pagamentos',alerts:'Vencimentos',stock:'Estoque',expenses:'Despesas',reports:'Relatórios'};Array.from(document.querySelectorAll('.page')).forEach(p=>p.classList.toggle('active',p.id==='page-'+name));Array.from(document.querySelectorAll('[data-page]')).forEach(b=>b.classList.toggle('active',b.dataset.page===name));const title=$('#pageTitle');if(title)title.textContent=titles[name]||'SOS ASSISTEC';const quickNew=$('#quickNew');if(quickNew)quickNew.style.display=name==='sales'?'none':'';if(name==='services')renderServices();if(name==='sales')renderSales();if(name==='payments')renderPayments();if(name==='alerts')renderAlerts();if(name==='stock')renderStock();if(name==='expenses')renderExpenses();if(name==='reports')renderReports();window.scrollTo({top:0,behavior:'smooth'})}
 function render(){renderDashboard();renderServices();renderSales();renderPayments();renderCompletedRecords();renderAlerts();renderStock();renderExpenses();renderReports();$('#todayChip').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});const count=data.services.filter(s=>balance(s)>0&&s.dueDate&&s.dueDate<=today()).length;$('#sideAlertCount').textContent=count?'· '+count:''}
 function renderDashboard(){
-const pending=data.services.filter(s=>['Em andamento','Aguardando peça'].includes(s.status));
-const totalServices=data.services.filter(s=>s.status!=='Cancelado').reduce((n,s)=>n+Number(s.total||0),0);
-const totalSales=data.sales.reduce((n,s)=>n+Number(s.salePrice??s.total??0),0);
-const profitServices=data.services.filter(s=>s.status!=='Cancelado').reduce((n,s)=>n+serviceProfit(s),0);
-const profitSales=data.sales.reduce((n,s)=>n+(Number(s.salePrice??s.total??0)-Number(s.purchasePrice??s.pieceCost??0)),0);
-$('#statPendingServices').textContent=pending.length;
-$('#statTotalSold').textContent=money(totalServices+totalSales);
-$('#statTotalProfit').textContent=money(profitServices+profitSales);
-$('#pendingServices').innerHTML=pending.length?pending.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).map(s=>'<div class="list-item"><div class="list-main"><b>'+esc(clientName(s))+' · '+esc(s.device)+'</b><small>'+esc(s.description||'Serviço')+' · Entrada: '+dateBR(s.date)+'</small><small>Saldo restante: '+money(balance(s))+(s.dueDate?' · Vencimento: '+dateBR(s.dueDate):'')+'</small></div><div style="text-align:right;display:grid;justify-items:end;gap:7px">'+statusPill(s.status)+'<div class="actions"><button class="mini-btn" data-action="view-service" data-id="'+s.id+'">Ver</button><button class="mini-btn" data-action="edit-service" data-id="'+s.id+'">Editar</button></div></div></div>').join(''):'<div class="empty"><span>✓</span>Nenhum serviço pendente a fazer.</div>';
-const chartMonths=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const label=d.toLocaleDateString('pt-BR',{month:'short'});const value=[...data.services,...data.sales].filter(x=>(x.date||'').slice(0,7)===key).reduce((n,x)=>n+Number(x.total??x.salePrice??0),0);return {key,label,value}});const maxChart=Math.max(1,...chartMonths.map(x=>x.value));let chart=$('#dashboardMonthlyChart');if(!chart){chart=document.createElement('div');chart.id='dashboardMonthlyChart';chart.className='service-card';$('#pendingServices').parentNode.insertBefore(chart,$('#pendingServices'));}chart.innerHTML='<div class="section-head"><div><h2>Movimento dos últimos 6 meses</h2><p>Valor de serviços e vendas cadastrados por mês</p></div></div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:150px">'+chartMonths.map(x=>'<div style="display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;height:100%"><small style="font-size:10px;text-align:center">'+money(x.value)+'</small><div title="'+esc(x.label)+' · '+money(x.value)+'" style="width:100%;height:'+Math.max(4,x.value/maxChart*92)+'px;background:linear-gradient(180deg,#ef4444,#991b1b);border-radius:7px 7px 2px 2px"></div><b style="font-size:11px;text-transform:capitalize">'+esc(x.label)+'</b></div>').join('')+'</div>';
+  const closed=['Entregue','Concluído','Concluido','Cancelado'];
+  const pending=data.services.filter(s=>!closed.includes(s.status));
+  const completed=data.services.filter(s=>['Entregue','Concluído','Concluido'].includes(s.status));
+  const totalServices=data.services.filter(s=>s.status!=='Cancelado').reduce((n,s)=>n+Number(s.total||0),0);
+  const totalSales=data.sales.reduce((n,s)=>n+Number(s.salePrice??s.total??0),0);
+  const profitServices=data.services.filter(s=>s.status!=='Cancelado').reduce((n,s)=>n+serviceProfit(s),0);
+  const profitSales=data.sales.reduce((n,s)=>n+(Number(s.salePrice??s.total??0)-Number(s.purchasePrice??s.pieceCost??0)),0);
+  const expenses=(data.expenses||[]).reduce((n,x)=>n+Number(x.amount??x.total??x.value??0),0);
+  const overdue=data.services.filter(s=>!closed.includes(s.status)&&balance(s)>0&&s.dueDate&&s.dueDate<today());
+  $('#statPendingServices').textContent=pending.length;
+  $('#statTotalSold').textContent=money(totalServices+totalSales);
+  $('#statTotalProfit').textContent=money(profitServices+profitSales-expenses);
+  $('#dashSalesCount').textContent=data.sales.length;
+  $('#dashCompletedCount').textContent=completed.length;
+  $('#dashOverdueCount').textContent=overdue.length;
+  $('#dashExpensesTotal').textContent=money(expenses);
+  $('#pendingServices').innerHTML=pending.length?pending.slice().sort((a,b)=>(b.createdAt||b.date||'').localeCompare(a.createdAt||a.date||'')).slice(0,6).map(s=>'<div class="list-item"><div class="list-main"><b>'+esc(clientName(s))+' · '+esc(s.device||'Aparelho')+'</b><small>'+esc(s.description||s.reportedIssue||'Serviço')+' · Entrada: '+dateBR(s.date)+'</small><small>Saldo restante: '+money(balance(s))+(s.dueDate?' · Vencimento: '+dateBR(s.dueDate):'')+'</small></div><div style="text-align:right;display:grid;justify-items:end;gap:7px">'+statusPill(s.status)+'<div class="actions"><button class="mini-btn" data-action="view-service" data-id="'+s.id+'">Ver</button><button class="mini-btn" data-action="edit-service" data-id="'+s.id+'">Editar</button></div></div></div>').join(''):'<div class="empty"><span>✓</span>Nenhum serviço pendente a fazer.</div>';
+  const chartMonths=Array.from({length:6},(_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-(5-i));const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const label=d.toLocaleDateString('pt-BR',{month:'short'});const value=[...data.services,...data.sales].filter(x=>(x.date||x.createdAt||'').slice(0,7)===key).reduce((n,x)=>n+Number(x.total??x.salePrice??0),0);return {key,label,value}});
+  const maxChart=Math.max(1,...chartMonths.map(x=>x.value));
+  $('#dashboardMonthlyChart').innerHTML=chartMonths.map(x=>'<div class="dashboard-chart-col"><small>'+money(x.value)+'</small><div class="dashboard-chart-track"><i style="height:'+Math.max(4,x.value/maxChart*100)+'%"></i></div><b>'+esc(x.label)+'</b></div>').join('');
+  const recentServices=data.services.slice().sort((a,b)=>(b.createdAt||b.date||'').localeCompare(a.createdAt||a.date||'')).slice(0,5);
+  $('#dashboardRecentServices').innerHTML=recentServices.length?recentServices.map(s=>'<div class="list-item"><div class="list-main"><b>'+esc(clientName(s))+'</b><small>'+esc(s.brand||s.device||'Aparelho')+' · '+dateBR(s.date)+'</small></div>'+statusPill(s.status)+'</div>').join(''):'<div class="empty">Nenhum serviço cadastrado.</div>';
+  const recentSales=data.sales.slice().sort((a,b)=>(b.createdAt||b.date||'').localeCompare(a.createdAt||a.date||'')).slice(0,5);
+  $('#dashboardRecentSales').innerHTML=recentSales.length?recentSales.map(s=>'<div class="list-item"><div class="list-main"><b>'+esc(s.clientName||s.customerName||'Cliente não informado')+'</b><small>'+esc([s.brand,s.device].filter(Boolean).join(' · ')||'Aparelho')+' · '+dateBR(s.date)+'</small></div><b class="amount green">'+money(s.salePrice??s.total??0)+'</b></div>').join(''):'<div class="empty">Nenhuma venda cadastrada.</div>';
 }
 function renderServices(){const q=($('#serviceSearch')?.value||'').toLowerCase(),st=$('#serviceStatus')?.value||'';const rows=data.services.filter(s=>(!q||[s.clientName,s.clientPhone,s.device,s.description,s.brand].join(' ').toLowerCase().includes(q))&&(!st||s.status===st)).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));$('#servicesList').innerHTML=rows.length?rows.map(s=>'<article class="service-card"><div class="service-card-head"><div class="service-person"><strong>'+esc(clientName(s))+'</strong><span>'+esc(s.device)+(s.brand?' · '+esc(s.brand):'')+'</span></div><div>'+statusPill(s.status)+'</div></div><div class="service-description">'+esc(s.description||'Serviço sem descrição')+'</div><div class="service-card-meta"><div><small>Data de entrada</small><b>'+dateBR(s.date)+'</b></div><div><small>Valor do serviço</small><b>'+money(s.total)+'</b></div><div><small>Já pago</small><b class="amount green">'+money(paid(s))+'</b></div><div><small>Saldo restante</small><b class="amount '+(balance(s)>0?'red':'green')+'">'+money(balance(s))+'</b></div><div><small>Custo da peça</small><b>'+money(s.pieceCost||0)+'</b></div><div><small>Lucro estimado</small><b class="amount '+(serviceProfit(s)>=0?'green':'red')+'">'+money(serviceProfit(s))+'</b></div></div>'+(s.dueDate?'<div class="service-due">Vencimento do saldo: <strong>'+dateBR(s.dueDate)+'</strong></div>':'')+'<div class="service-card-actions">'+(balance(s)>0?'<button class="mini-btn service-receive" data-action="receive-service" data-id="'+s.id+'">✓ Registrar recebimento</button>':'<span class="status green">✓ Quitado</span>')+'<button class="mini-btn" data-action="view-service" data-id="'+s.id+'">Ver detalhes</button><button class="mini-btn" data-action="edit-service" data-id="'+s.id+'">Editar serviço</button></div></article>').join(''):'<div class="empty">Nenhum serviço encontrado. Ajuste a busca ou o filtro de status.</div>'}
 function renderSales(){
