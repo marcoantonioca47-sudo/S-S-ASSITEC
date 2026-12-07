@@ -156,6 +156,66 @@ body.auth-open{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;ove
 .auth-message.success{background:#123526;color:#bbf7d0}
 .cloud-status{color:#86efac;font-size:11px}
 @media(max-width:700px){.auth-box{padding:21px}.auth-box h2{font-size:21px}}
+
+/* Redesign responsivo da entrada e da orientação de instalação */
+.auth-gate{
+  min-height:100vh;min-height:100dvh;
+  padding:clamp(14px,4vw,32px);
+  padding-top:max(clamp(14px,4vw,32px),env(safe-area-inset-top));
+  padding-bottom:max(clamp(14px,4vw,32px),env(safe-area-inset-bottom));
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 0%,#293448 0%,#151b27 38%,#090c12 100%);
+}
+.auth-box{
+  width:min(100%,430px);margin:auto;
+  padding:clamp(20px,5vw,34px);
+  border:1px solid #35445b;border-radius:24px;
+  background:linear-gradient(155deg,#1c2432 0%,#121823 100%);
+  box-shadow:0 24px 80px #0009,0 0 0 1px #ffffff08 inset;
+}
+.auth-brand{gap:10px;margin-bottom:clamp(18px,4vh,28px)}
+.auth-brand .logo{
+  width:min(100%,280px);height:auto;max-height:112px;
+  object-fit:contain;display:block;
+}
+.auth-brand small{font-size:12px;letter-spacing:.2px}
+.auth-box h2{font-size:clamp(22px,5vw,26px);line-height:1.2;margin:0 0 8px;text-align:center}
+.auth-box>p{font-size:13px;line-height:1.55;text-align:center;max-width:330px;margin:0 auto 22px;color:#aebbd0}
+.auth-box form{gap:15px}
+.auth-box .field{gap:7px}
+.auth-box .field label{font-size:13px}
+.auth-box .field input{
+  width:100%;min-width:0;min-height:50px;padding:13px 14px;
+  border-radius:12px;background:#0d131d;border:1px solid #3a465a;
+  font-size:16px;line-height:1.3;
+}
+.auth-box .field input:focus{border-color:#f87171;box-shadow:0 0 0 3px #ef444422;outline:none}
+.auth-box .btn{min-height:49px;border-radius:12px;font-size:14px}
+.auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.auth-switch button{min-width:0;padding:10px 8px}
+.auth-message{font-size:13px;line-height:1.45;margin-top:14px;padding:12px 13px}
+@media(max-width:480px){
+  .auth-gate{align-items:center;padding-left:14px;padding-right:14px}
+  .auth-box{width:100%;max-width:420px;padding:22px 18px;border-radius:20px}
+  .auth-brand .logo{width:min(76vw,250px);max-height:92px}
+  .auth-box>p{font-size:12px;margin-bottom:19px}
+}
+@media(max-width:360px){
+  .auth-box{padding:18px 14px}
+  .auth-brand{margin-bottom:16px}
+  .auth-brand .logo{width:min(72vw,220px);max-height:80px}
+  .auth-switch{grid-template-columns:1fr}
+}
+@media(max-height:650px){
+  .auth-gate{align-items:flex-start}
+  .auth-box{margin:auto}
+  .auth-brand{margin-bottom:12px}
+  .auth-brand .logo{max-height:66px}
+  .auth-box>p{margin-bottom:13px}
+  .auth-box form{gap:10px}
+}
+
 </style>
 </head>
 <body class="auth-open">
