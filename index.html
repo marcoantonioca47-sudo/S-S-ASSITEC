@@ -373,6 +373,59 @@ function setAuthMode(mode){
   $('#authMessage').textContent='';
   $('#authForm').dataset.mode=mode;
 }
+
+// A autenticação é conectada antes dos eventos das telas para que erros em outras áreas não bloqueiem o login.
+$('#showSignup').addEventListener('click',()=>setAuthMode('signup'));
+$('#showLogin').addEventListener('click',()=>setAuthMode('login'));
+$('#authSubmit').addEventListener('click',async()=>{
+  const form=$('#authForm'),email=$('#authEmail').value.trim(),password=$('#authPassword').value;
+  const signup=form.dataset.mode==='signup';
+  const button=$('#authSubmit');
+  if(button.disabled)return;
+  if(!email||!$('#authEmail').checkValidity()){
+    showAuth('Digite um endereço de e-mail válido.','error');$('#authEmail').focus();return;
+  }
+  if(!password||password.length<6){
+    showAuth('Digite sua senha com pelo menos 6 caracteres.','error');$('#authPassword').focus();return;
+  }
+  button.disabled=true;button.textContent=signup?'Criando conta...':'Entrando...';
+  showAuth(signup?'Criando seu acesso com segurança...':'Verificando seu acesso...');
+  try{
+    const result=signup
+      ? await sbClient.auth.signUp({email,password})
+      : await sbClient.auth.signInWithPassword({email,password});
+    if(result.error)throw result.error;
+    if(signup){
+      if(result.data.session&&result.data.user)await activateCloudUser(result.data.user);
+      else showAuth('Cadastro iniciado. Se a confirmação por e-mail estiver ativa, confirme seu endereço e depois entre.','success');
+    }else{
+      if(!result.data.user)throw new Error('O acesso não foi confirmado. Confira o e-mail e a senha.');
+      await activateCloudUser(result.data.user);
+    }
+  }catch(error){
+    const msg=error?.message||'Não foi possível autenticar. Tente novamente.';
+    showAuth(msg,'error');
+  }finally{
+    button.disabled=false;
+    button.textContent=signup?'Criar minha conta':'Entrar';
+  }
+});
+$('#logoutBtn').addEventListener('click',async()=>{
+  const {error}=await sbClient.auth.signOut();
+  if(error){toast('Não foi possível sair da conta.');return}
+  currentUser=null;cloudReady=false;loadingUserId=null;showAuth('Você saiu da sua conta.');
+});
+sbClient.auth.onAuthStateChange((_event,session)=>{
+  if(session?.user){setTimeout(()=>activateCloudUser(session.user),0)}
+  else{currentUser=null;cloudReady=false;loadingUserId=null;showAuth()}
+});
+(async()=>{
+  setAuthMode('login');
+  const {data:sessionData,error}=await sbClient.auth.getSession();
+  if(error){showAuth('Falha ao verificar sua sessão: '+error.message,'error');return}
+  if(sessionData.session?.user)await activateCloudUser(sessionData.session.user);
+  else showAuth();
+})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));queueCloudSave();return true}catch(e){toast('Não foi possível salvar. Verifique o espaço do navegador.');return false}};
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),3000)}
 function statusClass(s){if(s==='Entregue'||s==='Pronto')return 'green';if(s==='Cancelado')return 'red';if(s==='Aguardando peça')return 'yellow';return 'blue'}
@@ -674,57 +727,7 @@ window.addEventListener('pageshow',()=>refreshFromCloud());
 window.addEventListener('focus',()=>refreshFromCloud());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFromCloud()});
 window.addEventListener('storage',event=>{if(event.key===KEY&&currentUser&&cloudReady)refreshFromCloud()});
-$('#showSignup').addEventListener('click',()=>setAuthMode('signup'));
-$('#showLogin').addEventListener('click',()=>setAuthMode('login'));
-$('#authSubmit').addEventListener('click',async()=>{
-  const form=$('#authForm'),email=$('#authEmail').value.trim(),password=$('#authPassword').value;
-  const signup=form.dataset.mode==='signup';
-  const button=$('#authSubmit');
-  if(button.disabled)return;
-  if(!email||!$('#authEmail').checkValidity()){
-    showAuth('Digite um endereço de e-mail válido.','error');$('#authEmail').focus();return;
-  }
-  if(!password||password.length<6){
-    showAuth('Digite sua senha com pelo menos 6 caracteres.','error');$('#authPassword').focus();return;
-  }
-  button.disabled=true;button.textContent=signup?'Criando conta...':'Entrando...';
-  showAuth(signup?'Criando seu acesso com segurança...':'Verificando seu acesso...');
-  try{
-    const result=signup
-      ? await sbClient.auth.signUp({email,password})
-      : await sbClient.auth.signInWithPassword({email,password});
-    if(result.error)throw result.error;
-    if(signup){
-      if(result.data.session&&result.data.user)await activateCloudUser(result.data.user);
-      else showAuth('Cadastro iniciado. Se a confirmação por e-mail estiver ativa, confirme seu endereço e depois entre.','success');
-    }else{
-      if(!result.data.user)throw new Error('O acesso não foi confirmado. Confira o e-mail e a senha.');
-      await activateCloudUser(result.data.user);
-    }
-  }catch(error){
-    const msg=error?.message||'Não foi possível autenticar. Tente novamente.';
-    showAuth(msg,'error');
-  }finally{
-    button.disabled=false;
-    button.textContent=signup?'Criar minha conta':'Entrar';
-  }
-});
-$('#logoutBtn').addEventListener('click',async()=>{
-  const {error}=await sbClient.auth.signOut();
-  if(error){toast('Não foi possível sair da conta.');return}
-  currentUser=null;cloudReady=false;loadingUserId=null;showAuth('Você saiu da sua conta.');
-});
-sbClient.auth.onAuthStateChange((_event,session)=>{
-  if(session?.user){setTimeout(()=>activateCloudUser(session.user),0)}
-  else{currentUser=null;cloudReady=false;loadingUserId=null;showAuth()}
-});
-(async()=>{
-  setAuthMode('login');
-  const {data:sessionData,error}=await sbClient.auth.getSession();
-  if(error){showAuth('Falha ao verificar sua sessão: '+error.message,'error');return}
-  if(sessionData.session?.user)await activateCloudUser(sessionData.session.user);
-  else showAuth();
-})();
+
 try{render()}catch(error){console.error('SOS ASSISTEC: falha ao iniciar a tela',error);const main=document.querySelector('main');if(main){const alert=document.createElement('div');alert.className='notice';alert.style.margin='16px';alert.innerHTML='<span>⚠</span><div><b>Falha ao carregar a tela</b>O sistema encontrou um erro ao iniciar. Atualize a página; se persistir, envie uma captura de tela desta mensagem para corrigirmos a causa.</div>';main.prepend(alert)}}
 })();
 })();
