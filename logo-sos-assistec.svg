@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 180" role="img" aria-labelledby="title desc">
+<title id="title">SOS ASSISTEC</title><desc id="desc">Logo de assistência técnica de celulares em vermelho, preto e branco</desc>
+<defs><linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff4545"/><stop offset="1" stop-color="#b70d1b"/></linearGradient><linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b8c1ce"/></linearGradient></defs>
+<g transform="translate(10 8)">
+<path d="M72 15a61 61 0 0 1 87 30l-17 10a42 42 0 0 0-58-22z" fill="url(#red)" stroke="#850b16" stroke-width="4"/>
+<rect x="28" y="22" width="94" height="137" rx="17" transform="rotate(-10 75 90)" fill="#080b11" stroke="url(#silver)" stroke-width="7"/>
+<rect x="39" y="35" width="73" height="109" rx="9" transform="rotate(-10 75 90)" fill="#171e2a"/>
+<path d="M63 115l43-57 10 8-43 57z" fill="url(#silver)"/><path d="M100 58l13-17 14 12-13 17z" fill="#fff"/>
+<path d="M18 120c20 32 68 41 116 15 21-11 37-27 48-46-9 42-45 77-91 81-37 3-66-16-73-50z" fill="url(#red)" stroke="#790b16" stroke-width="3"/>
+<path d="M153 30l8-15 11 8 13-5 5 14 13 8-7 13 3 14-15 5-8 13-13-8-14 2-4-15-12-8 8-13z" fill="#c71827" stroke="#ff5555" stroke-width="4" opacity=".95"/>
+</g>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="900" font-style="italic">
+<text x="218" y="88" font-size="78" fill="#f8fafc" stroke="#0a0d13" stroke-width="7" paint-order="stroke">SOS</text>
+<text x="216" y="151" font-size="62" fill="url(#red)" stroke="#0a0d13" stroke-width="6" paint-order="stroke">ASSISTEC</text>
+</g>
+<path d="M220 163H602" stroke="#ef242f" stroke-width="6" stroke-linecap="round"/>
+</svg>
