@@ -230,7 +230,7 @@ button,.btn,.mini-btn{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 </nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle">Novo registro</h2><button class="close" id="closeModal" aria-label="Fechar">×</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 (function(){
 'use strict';
@@ -319,33 +319,40 @@ function queueCloudSave(){
   clearTimeout(cloudSaveTimer);
   cloudSaveTimer=setTimeout(syncCloud,650);
 }
+let cloudLoadPromise=null;
 async function activateCloudUser(user){
   if(!user)return;
   if(loadingUserId===user.id&&cloudReady){hideAuth();return}
+  if(loadingUserId===user.id&&cloudLoadPromise)return cloudLoadPromise;
   loadingUserId=user.id;currentUser=user;cloudReady=false;
   const status=$('#cloudStatus');if(status)status.textContent='Carregando dados da nuvem...';
   showAuth('Carregando seus dados com segurança...');
-  try{
-    const local=readStoredData();
-    const {data:row,error}=await sbClient.from('sos_assistec_data').select('payload').eq('id',user.id).maybeSingle();
-    if(error)throw error;
-    if(row?.payload){
-      data=mergePayload(row.payload,local);
-      localStorage.setItem(KEY,JSON.stringify(data));
-      cloudReady=true;
-      if(hasRecords(local)&&JSON.stringify(cleanPayload(local))!==JSON.stringify(cleanPayload(row.payload)))await syncCloud();
-    }else{
-      data=cleanPayload(local);
-      const {error:insertError}=await sbClient.from('sos_assistec_data').insert({id:user.id,payload:data});
-      if(insertError)throw insertError;
-      cloudReady=true;
+  cloudLoadPromise=(async()=>{
+    try{
+      const local=readStoredData();
+      const {data:row,error}=await sbClient.from('sos_assistec_data').select('payload').eq('id',user.id).maybeSingle();
+      if(error)throw error;
+      if(row?.payload){
+        data=mergePayload(row.payload,local);
+        localStorage.setItem(KEY,JSON.stringify(data));
+        cloudReady=true;
+        if(hasRecords(local)&&JSON.stringify(cleanPayload(local))!==JSON.stringify(cleanPayload(row.payload)))await syncCloud();
+      }else{
+        data=cleanPayload(local);
+        const {error:insertError}=await sbClient.from('sos_assistec_data').insert({id:user.id,payload:data});
+        if(insertError)throw insertError;
+        cloudReady=true;
+      }
+      hideAuth();render();
+    }catch(error){
+      console.error('Erro ao abrir dados SOS ASSISTEC:',error);
+      cloudReady=false;
+      showAuth('Não foi possível carregar seus dados: '+(error.message||'erro de conexão')+'. Tente novamente.', 'error');
+    }finally{
+      cloudLoadPromise=null;
     }
-    hideAuth();render();
-  }catch(error){
-    console.error('Erro ao abrir dados SOS ASSISTEC:',error);
-    cloudReady=false;
-    showAuth('Não foi possível carregar seus dados: '+(error.message||'erro de conexão')+'. Tente novamente.', 'error');
-  }
+  })();
+  return cloudLoadPromise;
 }
 function setAuthMode(mode){
   const signup=mode==='signup';
