@@ -813,17 +813,7 @@ function renderServices(){
   }).join(''):'<div class="empty">Nenhum serviço encontrado. Ajuste a busca ou abra uma nova ordem de serviço.</div>';
   $('#servicesList').innerHTML=board+cards;
 }
-function renderDashboard(){
-  const pending=data.services.filter(s=>!FINAL_SERVICE_STAGES.includes(s.status));
-  const totalServices=data.services.filter(s=>s.status!=='Cancelado').reduce((n,s)=>n+Number(s.total||0),0);
-  const totalSales=data.sales.reduce((n,s)=>n+Number(s.salePrice??s.total??0),0);
-  const profitServices=data.services.filter(s=>s.status!=='Cancelado').reduce((n,s)=>n+serviceProfit(s),0);
-  const profitSales=data.sales.reduce((n,s)=>n+(Number(s.salePrice??s.total??0)-Number(s.purchasePrice??s.pieceCost??0)),0);
-  $('#statPendingServices').textContent=pending.length;
-  $('#statTotalSold').textContent=money(totalServices+totalSales);
-  $('#statTotalProfit').textContent=money(profitServices+profitSales);
-  $('#pendingServices').innerHTML=pending.length?pending.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).map(s=>'<div class="list-item"><div class="list-main"><b>'+esc(clientName(s))+' · '+esc(s.device)+'</b><small>'+esc(s.reportedIssue||s.description||'Serviço')+' · Entrada: '+dateBR(s.date)+'</small><small>Etapa: '+esc(s.status)+' · Saldo: '+money(balance(s))+(s.expectedDate?' · Previsão: '+dateBR(s.expectedDate):'')+'</small></div><div style="text-align:right;display:grid;justify-items:end;gap:7px">'+statusPill(s.status)+'<div class="actions"><button class="mini-btn" data-action="view-service" data-id="'+s.id+'">Ficha</button><button class="mini-btn" data-action="edit-service" data-id="'+s.id+'">Editar</button></div></div></div>').join(''):'<div class="empty"><span>✓</span>Nenhum aparelho pendente na assistência.</div>';
-}
+
 function advanceService(id){
   const s=service(id);if(!s)return;normalizeService(s);
   const index=SERVICE_STAGES.indexOf(s.status);
