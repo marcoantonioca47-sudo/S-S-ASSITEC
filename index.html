@@ -161,7 +161,7 @@ button,.btn,.mini-btn{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
     <form id="authForm" novalidate onsubmit="return false;">
       <div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="Seu e-mail"></div>
       <div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div>
-      <button id="authSubmit" class="btn btn-primary" type="button">Entrar</button>
+      <button id="authSubmit" class="btn btn-primary" type="submit">Entrar</button>
     </form>
     <div class="auth-switch"><button id="showSignup" class="btn btn-secondary" type="button">Criar conta</button><button id="showLogin" class="btn btn-quiet" type="button">Já tenho conta</button></div>
     <div id="authMessage" class="auth-message"></div>
@@ -230,8 +230,8 @@ button,.btn,.mini-btn{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 </nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle">Novo registro</h2><button class="close" id="closeModal" aria-label="Fechar">×</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
-  onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='https://unpkg.com/@supabase/supabase-js@2'}else{const e=document.querySelector('#authMessage');if(e){e.textContent='A conexão de login não carregou. Verifique a internet e recarregue a página.';e.className='auth-message show error'}}"></script>
 <script>
 (async()=>{
 const createClient=window.supabase&&window.supabase.createClient;
@@ -377,7 +377,8 @@ function setAuthMode(mode){
 // A autenticação é conectada antes dos eventos das telas para que erros em outras áreas não bloqueiem o login.
 $('#showSignup').addEventListener('click',()=>setAuthMode('signup'));
 $('#showLogin').addEventListener('click',()=>setAuthMode('login'));
-$('#authSubmit').addEventListener('click',async()=>{
+$('#authForm').addEventListener('submit',async(event)=>{
+  event.preventDefault();
   const form=$('#authForm'),email=$('#authEmail').value.trim(),password=$('#authPassword').value;
   const signup=form.dataset.mode==='signup';
   const button=$('#authSubmit');
