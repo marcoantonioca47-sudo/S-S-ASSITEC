@@ -230,20 +230,16 @@ button,.btn,.mini-btn{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 </nav>
 <div class="modal-backdrop" id="modalBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle">Novo registro</h2><button class="close" id="closeModal" aria-label="Fechar">×</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<script type="module">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"
+  onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js'"></script>
+<script>
 (async()=>{
-let createClient;
-try{
-  ({createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
-}catch(firstError){
-  try{({createClient}=await import('https://esm.sh/@supabase/supabase-js@2'))}
-  catch(secondError){
-    const box=document.querySelector('#authMessage');
-    if(box){box.textContent='Não foi possível carregar o módulo de conexão. Verifique a internet e tente atualizar a página.';box.className='auth-message show error'}
-    return;
-  }
+const createClient=window.supabase&&window.supabase.createClient;
+if(typeof createClient!=='function'){
+  const box=document.querySelector('#authMessage');
+  if(box){box.textContent='Não foi possível carregar a conexão segura. Confira a internet e recarregue a página.';box.className='auth-message show error'}
+  return;
 }
-
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
