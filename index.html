@@ -296,7 +296,7 @@ function hideAuth(){
   document.body.classList.remove('auth-open');
   const status=$('#cloudStatus');if(status)status.textContent='☁️ Sincronizado';
 }
-function hasRecords(obj){return ['clients','services','sales','payments'].some(k=>Array.isArray(obj?.[k])&&obj[k].length>0)}
+function hasRecords(obj){return ['clients','services','sales','payments','stock','expenses'].some(k=>Array.isArray(obj?.[k])&&obj[k].length>0)}
 function cleanPayload(obj){
   const result={clients:[],services:[],sales:[],payments:[],stock:[],expenses:[]};
   for(const key of Object.keys(result))result[key]=Array.isArray(obj?.[key])?obj[key]:[];
@@ -719,7 +719,7 @@ function viewService(id){
   '<div class="service-detail-section"><h3>Financeiro</h3><div class="service-detail-grid"><div><small>Valor total</small><b>'+money(s.total)+'</b></div><div><small>Custo das peças</small><b>'+money(s.pieceCost)+'</b></div><div><small>Lucro estimado</small><b>'+money(serviceProfit(s))+'</b></div><div><small>Saldo restante</small><b>'+money(balance(s))+'</b></div></div></div>'+
   '<div class="service-detail-section"><h3>Histórico de etapas e atualizações</h3><div class="service-timeline">'+(timeline.length?timeline.map(ev=>'<div class="timeline-item"><span class="timeline-dot"></span><div><b>'+esc(ev.title||ev.status||'Atualização')+'</b><small>'+new Date(ev.date).toLocaleString('pt-BR')+(ev.status?' · '+esc(ev.status):'')+'</small>'+(ev.note?'<p>'+esc(ev.note)+'</p>':'')+'</div></div>').join(''):'<div class="empty">Nenhuma atualização registrada.</div>')+'</div></div>'+
   '<div class="service-detail-section"><h3>Histórico financeiro</h3><div class="payment-log">'+(logs.length?logs.map(p=>'<div class="payment-line"><div><b>'+esc(p.title)+'</b><br><small>'+dateBR(String(p.date||'').slice(0,10))+'</small></div><b class="amount green">'+esc(p.note)+'</b></div>').join(''):'<div class="empty">Nenhum pagamento registrado.</div>')+'</div></div>'+
-  '<div class="modal-actions"><button type="button" class="btn btn-quiet" id="cancelModal">Fechar</button><button type="button" class="btn btn-secondary" data-action="print-service" data-id="'"+id+"'">Imprimir ordem</button><button type="button" class="btn btn-secondary" data-action="whatsapp-service" data-id="'"+id+"'">WhatsApp</button><button type="button" class="btn btn-secondary" id="detailUpdateBtn">＋ Atualização</button><button type="button" class="btn btn-primary" id="editServiceDetail">Editar ficha</button></div>',()=>{});
+  '<div class="modal-actions"><button type="button" class="btn btn-quiet" id="cancelModal">Fechar</button><button type="button" class="btn btn-secondary" data-action="print-service" data-id="'+id+'">Imprimir ordem</button><button type="button" class="btn btn-secondary" data-action="whatsapp-service" data-id="'+id+'">WhatsApp</button><button type="button" class="btn btn-secondary" id="detailUpdateBtn">＋ Atualização</button><button type="button" class="btn btn-primary" id="editServiceDetail">Editar ficha</button></div>',()=>{});
   $('#cancelModal').addEventListener('click',closeModal);
   $('#detailUpdateBtn').addEventListener('click',()=>{closeModal();serviceUpdateForm(id)});
   $('#editServiceDetail').addEventListener('click',()=>{closeModal();serviceForm(id)});
