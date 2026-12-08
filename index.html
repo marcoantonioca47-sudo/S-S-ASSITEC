@@ -737,7 +737,8 @@ async function whatsappService(id){
   toast('O PDF foi aberto para impressão. No WhatsApp, anexe o PDF salvo no aparelho.');
  }
 }
-function whatsappSale(id){const s=data.sales.find(x=>x.id===id);if(!s)return;const phone=String(s.clientPhone||'').replace(/\D/g,'');if(!phone){toast('Cadastre o telefone/WhatsApp do cliente para enviar a mensagem.');return}if(!s.orderNumber){s.orderNumber='SOS-'+String(s.id||Date.now()).slice(-8);save()}const msg='*SOS ASSISTEC*: boa tarde\n\nAparelho: '+(s.brand?s.brand+' ':'')+(s.device||'Não informado')+'\nNúmero do pedido: '+s.orderNumber;window.open('https://wa.me/'+(phone.startsWith('55')?phone:'55'+phone)+'?text='+encodeURIComponent(msg),'_blank')}\nfunction sendWarrantyWhatsApp(s){
+function whatsappSale(id){const s=data.sales.find(x=>x.id===id);if(!s)return;const phone=String(s.clientPhone||'').replace(/\D/g,'');if(!phone){toast('Cadastre o telefone/WhatsApp do cliente para enviar a mensagem.');return}if(!s.orderNumber){s.orderNumber='SOS-'+String(s.id||Date.now()).slice(-8);save()}const msg='*SOS ASSISTEC*: boa tarde\n\nAparelho: '+(s.brand?s.brand+' ':'')+(s.device||'Não informado')+'\nNúmero do pedido: '+s.orderNumber;window.open('https://wa.me/'+(phone.startsWith('55')?phone:'55'+phone)+'?text='+encodeURIComponent(msg),'_blank')}
+function sendWarrantyWhatsApp(s){
   const phone=clientPhone(s).replace(/\\D/g,'');
   if(!phone){toast('Ordem criada. Cadastre o WhatsApp do cliente para enviar os dados da garantia.');return}
   const order=s.orderNumber||('SOS-'+String(s.id||Date.now()).slice(-8));
