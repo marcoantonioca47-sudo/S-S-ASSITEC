@@ -380,7 +380,21 @@ if(typeof createClient!=='function'){
 }
 (function(){
 'use strict';
-const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const $=s=>document.querySelector(s), $=s=>Array.from(document.querySelectorAll(s));
+/* Eventos essenciais registrados antes dos demais componentes. */
+document.addEventListener('click',function(e){
+  const target=e.target instanceof Element?e.target:null;
+  if(!target)return;
+  const close=target.closest('#closeModal,#cancelModal,.close,[data-close-modal],[data-cancel],[aria-label="Fechar"],[aria-label="Cancelar"]');
+  if(close){e.preventDefault();e.stopPropagation();const back=document.querySelector('#modalBackdrop');if(back){back.classList.remove('open');document.body.classList.remove('modal-open');const body=document.querySelector('#modalBody');if(body)body.innerHTML='';}}
+},true);
+document.addEventListener('click',function(e){
+  const target=e.target instanceof Element?e.target:null;
+  if(!target)return;
+  const backdrop=document.querySelector('#modalBackdrop');
+  if(backdrop&&target===backdrop){backdrop.classList.remove('open');document.body.classList.remove('modal-open');const body=document.querySelector('#modalBody');if(body)body.innerHTML='';}
+},true);
+
 const KEY='sos_assistec_data_v1';
 let data={clients:[],services:[],sales:[],payments:[],stock:[],expenses:[]};
 function readStoredData(){
@@ -869,7 +883,7 @@ function viewService(id){
 }
 
 document.addEventListener('click',e=>{const pg=e.target.closest('[data-page]');if(pg){showPage(pg.dataset.page);return}const go=e.target.closest('[data-go]');if(go){showPage(go.dataset.go);return}const act=e.target.closest('[data-action]');if(!act)return;const a=act.dataset.action,id=act.dataset.id;if(a==='stock-edit')stockForm(id);if(a==='stock-delete'){if(confirm('Excluir este item do estoque?')){data.stock=data.stock.filter(x=>x.id!==id);save();renderStock()}}if(a==='expense-delete'){if(confirm('Excluir esta despesa?')){data.expenses=data.expenses.filter(x=>x.id!==id);save();renderExpenses();renderReports()}}if(a==='print-service')printServiceOrder(id);if(a==='whatsapp-service')whatsappService(id);if(a==='new-service')serviceForm();if(a==='edit-sale')saleForm(id);if(a==='view-sale')viewSale(id);if(a==='receive-sale')receiveSale(id);if(a==='view-service')viewService(id);if(a==='edit-service')editEntry(id);if(a==='advance-service')advanceService(id);if(a==='service-update')serviceUpdateForm(id);if(a==='add-payment')addPayment(id);if(a==='sale-pay')addSalePayment(id);if(a==='receive-service')receiveService(id);});
-$('#newStockBtn').addEventListener('click',()=>stockForm());$('#newExpenseBtn').addEventListener('click',expenseForm);$('#backupExportBtn').addEventListener('click',exportBackup);$('#reportBackupBtn').addEventListener('click',exportBackup);$('#reportPrintBtn').addEventListener('click',()=>window.print());$('#backupImportInput').addEventListener('change',e=>{importBackup(e.target.files?.[0]);e.target.value=''});$('#dashboardNewService').addEventListener('click',()=>serviceForm());$('#quickNew').addEventListener('click',()=>serviceForm());$('#newServiceBtn').addEventListener('click',()=>serviceForm());$('#newSaleBtn').addEventListener('click',()=>saleForm());$('#saleSearch').addEventListener('input',renderSales);$('#saleStatus').addEventListener('change',renderSales);document.addEventListener('click',e=>{if(e.target.closest('#closeModal,#cancelModal,.close,[data-close-modal],[data-cancel],[aria-label="Fechar"],[aria-label="Cancelar"]')){e.preventDefault();closeModal()}});$('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalBackdrop').classList.contains('open'))closeModal()});document.addEventListener('dblclick',e=>{if(e.cancelable)e.preventDefault()},{passive:false});let lastTouchEnd=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<=300&&e.cancelable)e.preventDefault();lastTouchEnd=now},{passive:false});$('#serviceSearch').addEventListener('input',renderServices);$('#serviceStatus').addEventListener('change',renderServices);$('#paymentSearch').addEventListener('input',renderPayments);$('#completedTypeFilter').addEventListener('change',renderCompletedRecords);
+$('#newStockBtn').addEventListener('click',()=>stockForm());$('#newExpenseBtn').addEventListener('click',expenseForm);$('#backupExportBtn').addEventListener('click',exportBackup);$('#reportBackupBtn').addEventListener('click',exportBackup);$('#reportPrintBtn').addEventListener('click',()=>window.print());$('#backupImportInput').addEventListener('change',e=>{importBackup(e.target.files?.[0]);e.target.value=''});$('#dashboardNewService').addEventListener('click',()=>serviceForm());$('#quickNew').addEventListener('click',()=>serviceForm());$('#newServiceBtn').addEventListener('click',()=>serviceForm());$('#newSaleBtn').addEventListener('click',()=>saleForm());$('#saleSearch').addEventListener('input',renderSales);$('#saleStatus').addEventListener('change',renderSales);/* Fechamento dos modais delegado no início da aplicação. */$('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalBackdrop').classList.contains('open'))closeModal()});/* Não cancelar touchend: isso pode suprimir o click nativo dos botões no Safari iOS. */$('#serviceSearch').addEventListener('input',renderServices);$('#serviceStatus').addEventListener('change',renderServices);$('#paymentSearch').addEventListener('input',renderPayments);$('#completedTypeFilter').addEventListener('change',renderCompletedRecords);
 // Atualiza os dados sempre que o site abre, retorna ao primeiro plano ou muda em outra aba.
 async function refreshFromCloud(){
   if(!currentUser||!cloudReady)return;
