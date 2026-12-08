@@ -498,24 +498,29 @@ async function activateCloudUser(user){
   cloudLoadPromise=(async()=>{
     try{
       const local=readStoredData();
-      const {data:row,error}=await sbClient.from('sos_assistec_data').select('payload').eq('id',user.id).maybeSingle();
-      if(error)throw error;
+      const query=sbClient.from('sos_assistec_data').select('payload').eq('id',user.id).maybeSingle();
+      const result=await Promise.race([query,new Promise((_,reject)=>setTimeout(()=>reject(new Error('A conexão com a nuvem demorou demais. Verifique a internet e tente entrar novamente.')),20000))]);
+      const row=result.data;
+      if(result.error)throw result.error;
       if(row?.payload){
         data=mergePayload(row.payload,local);
         localStorage.setItem(KEY,JSON.stringify(data));
         cloudReady=true;
+        hideAuth();
+        try{render()}catch(renderError){console.error('Falha ao desenhar a interface após o login:',renderError);toast('Login realizado. Ocorreu um erro ao montar a tela; atualize a página.')}
         if(hasRecords(local)&&JSON.stringify(cleanPayload(local))!==JSON.stringify(cleanPayload(row.payload)))await syncCloud();
       }else{
         data=cleanPayload(local);
         const {error:insertError}=await sbClient.from('sos_assistec_data').insert({id:user.id,payload:data});
         if(insertError)throw insertError;
         cloudReady=true;
+        hideAuth();
+        try{render()}catch(renderError){console.error('Falha ao desenhar a interface após o login:',renderError);toast('Login realizado. Ocorreu um erro ao montar a tela; atualize a página.')}
       }
-      hideAuth();render();
     }catch(error){
       console.error('Erro ao abrir dados SOS ASSISTEC:',error);
       cloudReady=false;
-      showAuth('Não foi possível carregar seus dados: '+(error.message||'erro de conexão')+'. Tente novamente.', 'error');
+      showAuth('Não foi possível concluir o acesso: '+(error.message||'erro de conexão')+'. Confira a internet e tente novamente.','error');
     }finally{
       cloudLoadPromise=null;
     }
