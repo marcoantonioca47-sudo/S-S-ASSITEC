@@ -380,7 +380,7 @@ if(typeof createClient!=='function'){
 }
 (function(){
 'use strict';
-const $=s=>document.querySelector(s), $=s=>Array.from(document.querySelectorAll(s));
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 /* Eventos essenciais registrados antes dos demais componentes. */
 document.addEventListener('click',function(e){
   const target=e.target instanceof Element?e.target:null;
