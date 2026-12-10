@@ -349,6 +349,13 @@ body{position:fixed;inset:0;touch-action:pan-y}
 <div class="stat"><div class="stat-top">Total recebido <span class="stat-icon">✓</span></div><strong id="payReceived">R$ 0,00</strong><small>Pagamentos registrados</small></div>
 <div class="stat alert"><div class="stat-top">Saldo em aberto <span class="stat-icon">◷</span></div><strong id="payPending">R$ 0,00</strong><small>Valores ainda a receber</small></div>
 </div>
+<div class="finance-ai panel" style="margin:0 0 18px;border-color:#71303b;background:linear-gradient(145deg,#211923,#151a24)">
+  <div class="panel-head"><div><h3 style="display:flex;align-items:center;gap:8px">✨ Assistente IA financeira <span class="status blue">SOS IA</span></h3><small>Converse sobre vendas, serviços, recebimentos, despesas e lucro.</small></div></div>
+  <div id="financeAiMessages" aria-live="polite" style="display:grid;gap:10px;max-height:340px;overflow:auto;margin:12px 0"><div class="service-description" style="margin:0">Olá! Sou a assistente financeira da SOS ASSISTEC. Posso analisar seus números e responder perguntas sobre o negócio. O que deseja saber?</div></div>
+  <div class="toolbar" style="margin-bottom:10px"><button type="button" class="mini-btn finance-ai-prompt">Quanto recebi e quanto falta receber?</button><button type="button" class="mini-btn finance-ai-prompt">Qual foi meu lucro?</button><button type="button" class="mini-btn finance-ai-prompt">Quem está com pagamento atrasado?</button></div>
+  <form id="financeAiForm" style="display:flex;gap:8px;align-items:stretch"><input id="financeAiInput" class="search" style="flex:1;min-width:0" autocomplete="off" placeholder="Pergunte sobre o financeiro..." aria-label="Pergunta para assistente financeira"><button class="btn btn-primary" id="financeAiSend" type="submit">Enviar</button></form>
+  <small style="display:block;color:var(--muted);margin-top:9px">A IA consulta os dados financeiros da sua conta e não altera registros.</small>
+</div>
 <div class="toolbar"><div class="search-wrap"><input class="search" id="paymentSearch" placeholder="Buscar cliente ou aparelho..."></div><select class="search" id="paymentTypeFilter" aria-label="Filtrar tipo" style="max-width:190px"><option value="all">Celulares e serviços</option><option value="sale">Somente celulares</option><option value="service">Somente serviços</option></select><select class="search" id="paymentStatusFilter" aria-label="Filtrar situação" style="max-width:170px"><option value="all">Todas as situações</option><option value="ontime">Em dia</option><option value="late">Atrasado</option></select></div>
 <div id="paymentsList" class="services-list payments-list"></div>
 <div class="section-head"><div><h2>Concluídos e entregues</h2><p>Vendas e serviços finalizados ficam guardados aqui.</p></div></div>
@@ -993,6 +1000,35 @@ function viewService(id){
   $('#detailUpdateBtn').addEventListener('click',()=>{closeModal();serviceUpdateForm(id)});
   $('#editServiceDetail').addEventListener('click',()=>{closeModal();serviceForm(id)});
 }
+
+
+ const financeAiConversation=[];
+ function financeAiSnapshot(){
+   const services=(data.services||[]).map(x=>({client:clientName(x),device:x.device||'',description:x.description||x.reportedIssue||'',status:x.status||'',date:x.date||x.createdAt||'',total:Number(x.total)||0,cost:Number(x.pieceCost)||0,received:paid(x),balance:balance(x),dueDate:x.dueDate||''}));
+   const sales=(data.sales||[]).map(x=>({client:clientName(x),device:x.device||'',brand:x.brand||'',status:x.status||'',date:x.date||x.createdAt||'',total:Number(x.salePrice??x.total)||0,cost:Number(x.purchasePrice??x.pieceCost)||0,received:salePaid(x),balance:saleBalance(x),dueDate:x.dueDate||''}));
+   const expenses=(data.expenses||[]).map(x=>({description:x.description||x.name||x.title||'Despesa',category:x.category||'',date:x.date||'',amount:Number(x.amount??x.value)||0}));
+   return {currency:'BRL',generatedAt:new Date().toISOString(),services,sales,expenses,payments:(data.payments||[]).map(p=>({date:p.date||'',amount:Number(p.amount)||0,note:p.note||''}))};
+ }
+ function financeAiMessage(text,who){
+   const wrap=document.createElement('div');wrap.className='service-description';wrap.style.margin='0';wrap.style.whiteSpace='pre-wrap';wrap.style.borderColor=who==='user'?'#71303b':'#344256';wrap.style.background=who==='user'?'#321b25':'#101925';wrap.textContent=(who==='user'?'Você: ':'SOS IA: ')+text;$('#financeAiMessages').appendChild(wrap);$('#financeAiMessages').scrollTop=$('#financeAiMessages').scrollHeight;return wrap;
+ }
+ async function askFinanceAssistant(question){
+   const clean=String(question||'').trim();if(!clean)return;
+   const input=$('#financeAiInput'),send=$('#financeAiSend');financeAiMessage(clean,'user');financeAiConversation.push({role:'user',content:clean});input.value='';send.disabled=true;send.textContent='Analisando...';
+   const wait=financeAiMessage('Estou analisando os dados financeiros...','assistant');
+   try{
+     const {data:result,error}=await sbClient.functions.invoke('finance-assistant',{body:{question:clean,finance:financeAiSnapshot(),history:financeAiConversation.slice(-8)}});
+     if(error)throw error;
+     if(!result?.answer)throw new Error(result?.error||'A assistente não retornou uma resposta.');
+     wait.textContent='SOS IA: '+result.answer;financeAiConversation.push({role:'assistant',content:result.answer});
+   }catch(error){
+     console.error('Assistente financeira:',error);
+     const message=String(error?.message||'').includes('OPENAI_API_KEY')?'A assistente está instalada, mas falta configurar a chave da IA no Supabase para ativar as respostas.':'Não consegui acessar a IA agora. Verifique sua conexão e tente novamente.';
+     wait.textContent='SOS IA: '+message;
+   }finally{send.disabled=false;send.textContent='Enviar';input.focus()}
+ }
+ $('#financeAiForm').addEventListener('submit',e=>{e.preventDefault();askFinanceAssistant($('#financeAiInput').value)});
+ document.querySelectorAll('.finance-ai-prompt').forEach(b=>b.addEventListener('click',()=>askFinanceAssistant(b.textContent)));
 
 document.addEventListener('click',e=>{const pg=e.target.closest('[data-page]');if(pg){showPage(pg.dataset.page);return}const go=e.target.closest('[data-go]');if(go){showPage(go.dataset.go);return}const act=e.target.closest('[data-action]');if(!act)return;const a=act.dataset.action,id=act.dataset.id;if(a==='guarantee')guaranteeForm(act.dataset.kind,id);if(a==='finish-guarantee')finishGuarantee(act.dataset.kind,id);if(a==='stock-edit')stockForm(id);if(a==='stock-delete'){if(confirm('Excluir este item do estoque?')){data.stock=data.stock.filter(x=>x.id!==id);save();renderStock()}}if(a==='expense-delete'){if(confirm('Excluir esta despesa?')){data.expenses=data.expenses.filter(x=>x.id!==id);save();renderExpenses();renderReports()}}if(a==='print-service')printServiceOrder(id);if(a==='whatsapp-service')whatsappService(id);if(a==='whatsapp-sale')whatsappSale(id);if(a==='new-service')serviceForm();if(a==='edit-sale')saleForm(id);if(a==='view-sale')viewSale(id);if(a==='receive-sale')receiveSale(id);if(a==='view-service')viewService(id);if(a==='edit-service')editEntry(id);if(a==='advance-service')advanceService(id);if(a==='service-update')serviceUpdateForm(id);if(a==='add-payment')addPayment(id);if(a==='sale-pay')addSalePayment(id);if(a==='receive-service')receiveService(id);});
 $('#stockFilter').addEventListener('change',renderStock);$('#newStockBtn').addEventListener('click',()=>stockForm());$('#newExpenseBtn').addEventListener('click',expenseForm);$('#backupExportBtn').addEventListener('click',exportBackup);$('#reportBackupBtn').addEventListener('click',exportBackup);$('#reportPrintBtn').addEventListener('click',()=>window.print());$('#backupImportInput').addEventListener('change',e=>{importBackup(e.target.files?.[0]);e.target.value=''});$('#newServiceBtn').addEventListener('click',()=>serviceForm());$('#newSaleBtn').addEventListener('click',()=>saleForm());$('#saleSearch').addEventListener('input',renderSales);$('#saleStatus').addEventListener('change',renderSales);/* Fechamento dos modais delegado no início da aplicação. */$('#modalBackdrop').addEventListener('click',e=>{if(e.target===$('#modalBackdrop'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modalBackdrop').classList.contains('open'))closeModal()});/* Não cancelar touchend: isso pode suprimir o click nativo dos botões no Safari iOS. */$('#serviceSearch').addEventListener('input',renderServices);$('#serviceStatus').addEventListener('change',renderServices);$('#paymentSearch').addEventListener('input',renderPayments);$('#paymentTypeFilter').addEventListener('change',renderPayments);$('#paymentStatusFilter').addEventListener('change',renderPayments);$('#completedTypeFilter').addEventListener('change',renderCompletedRecords);
