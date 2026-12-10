@@ -1007,7 +1007,7 @@ function viewService(id){
    const services=(data.services||[]).map(x=>({client:clientName(x),device:x.device||'',description:x.description||x.reportedIssue||'',status:x.status||'',date:x.date||x.createdAt||'',total:Number(x.total)||0,cost:Number(x.pieceCost)||0,received:paid(x),balance:balance(x),dueDate:x.dueDate||''}));
    const sales=(data.sales||[]).map(x=>({client:clientName(x),device:x.device||'',brand:x.brand||'',status:x.status||'',date:x.date||x.createdAt||'',total:Number(x.salePrice??x.total)||0,cost:Number(x.purchasePrice??x.pieceCost)||0,received:salePaid(x),balance:saleBalance(x),dueDate:x.dueDate||''}));
    const expenses=(data.expenses||[]).map(x=>({description:x.description||x.name||x.title||'Despesa',category:x.category||'',date:x.date||'',amount:Number(x.amount??x.value)||0}));
-   return {currency:'BRL',generatedAt:new Date().toISOString(),services,sales,expenses,payments:(data.payments||[]).map(p=>({date:p.date||'',amount:Number(p.amount)||0,note:p.note||''}))};
+   return {currency:'BRL',generatedAt:new Date().toISOString(),today:today(),services,sales,expenses,payments:(data.payments||[]).map(p=>({date:p.date||'',amount:Number(p.amount)||0,note:p.note||''}))};
  }
  function financeAiMessage(text,who){
    const wrap=document.createElement('div');wrap.className='service-description';wrap.style.margin='0';wrap.style.whiteSpace='pre-wrap';wrap.style.borderColor=who==='user'?'#71303b':'#344256';wrap.style.background=who==='user'?'#321b25':'#101925';wrap.textContent=(who==='user'?'Você: ':'SOS IA: ')+text;$('#financeAiMessages').appendChild(wrap);$('#financeAiMessages').scrollTop=$('#financeAiMessages').scrollHeight;return wrap;
@@ -1017,7 +1017,7 @@ function viewService(id){
    const input=$('#financeAiInput'),send=$('#financeAiSend');financeAiMessage(clean,'user');financeAiConversation.push({role:'user',content:clean});input.value='';send.disabled=true;send.textContent='Analisando...';
    const wait=financeAiMessage('Estou analisando os dados financeiros...','assistant');
    try{
-     const {data:result,error}=await sbClient.functions.invoke('finance-assistant',{body:{question:clean,finance:financeAiSnapshot(),history:financeAiConversation.slice(-8)}});
+     const {data:result,error}=await sbClient.functions.invoke('finance-assistant',{body:{question:clean,finance:financeAiSnapshot(),history:financeAiConversation.slice(-9,-1)}});
      if(error)throw error;
      if(!result?.answer)throw new Error(result?.error||'A assistente não retornou uma resposta.');
      wait.textContent='SOS IA: '+result.answer;financeAiConversation.push({role:'assistant',content:result.answer});
