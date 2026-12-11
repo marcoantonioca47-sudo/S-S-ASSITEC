@@ -312,6 +312,51 @@ input,select,textarea{box-shadow:inset 0 4px 9px #0008,0 1px 0 #ffffff12!importa
 @media(hover:none){.service-card:active,.sale-card:active,.panel:active,.stat:active{transform:scale(.985);filter:brightness(1.08)}button:active,.btn:active,.mini-btn:active{filter:brightness(1.16)}}
 @media(prefers-reduced-motion:reduce){.service-card,.sale-card,.panel,.stat,button,.btn,.mini-btn{transform:none!important;transition:none!important}}
 
+
+/* CARDS COM MAIS PRESENÇA — profundidade, contraste e destaque */
+:root{--card-edge:#7187a8;--card-glow:#ff456455}
+.panel,.stat,.service-card,.payment-card,.sale-card,.stock-card,.expense-card,.report-card,.list-item,.payment-line,.stage-board,.dashboard-shortcut,.shortcut-card,.alert-card,.record-card{
+  position:relative;isolation:isolate;
+  background:linear-gradient(145deg,#29364d 0%,#1b2639 46%,#111a29 100%)!important;
+  border:1px solid #7187a866!important;
+  border-radius:18px!important;
+  box-shadow:0 13px 0 #080e19,0 20px 32px #0009,inset 0 1px 0 #ffffff35,inset 0 -2px 0 #0007!important;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,filter .22s ease!important;
+}
+.panel:before,.stat:before,.service-card:before,.payment-card:before,.sale-card:before,.stock-card:before,.expense-card:before,.report-card:before,.list-item:before,.payment-line:before,.stage-board:before,.dashboard-shortcut:before,.shortcut-card:before,.alert-card:before,.record-card:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(125deg,#ffffff1c 0%,transparent 30%,transparent 72%,#69a7ff0d 100%);
+}
+.stat{min-height:128px;background:linear-gradient(145deg,#344b70,#1b2d49 58%,#111a2a)!important}
+.stat-top{color:#d3def0!important;font-weight:750}
+.stat-icon{background:linear-gradient(145deg,#435b7d,#1c2b42)!important;border:1px solid #8ca7ca88;box-shadow:0 5px 0 #101a2a,0 8px 14px #0007,inset 0 1px 0 #ffffff45!important}
+.service-card,.sale-card,.payment-card,.stock-card,.expense-card,.report-card{padding:18px!important}
+.service-card-head,.panel-head{position:relative;z-index:1}
+.service-person strong,.cell-title,.list-main b{color:#fff!important;text-shadow:0 2px 8px #0008}
+.service-card-meta>div{background:linear-gradient(145deg,#2b3a52,#172337)!important;border:1px solid #7187a844;box-shadow:inset 0 1px 0 #ffffff18,0 4px 10px #0004}
+.service-description{background:linear-gradient(145deg,#111b2c,#1b2940)!important;border:1px solid #60779566;box-shadow:inset 0 3px 9px #0007!important}
+.list-item,.payment-line{padding:14px!important}
+.service-card-actions{border-color:#64748b66!important}
+.status{border:1px solid #ffffff24;box-shadow:0 4px 0 #080e19,0 7px 12px #0006,inset 0 1px 0 #ffffff30!important}
+@media(hover:hover) and (pointer:fine){
+ .panel:hover,.stat:hover,.service-card:hover,.payment-card:hover,.sale-card:hover,.stock-card:hover,.expense-card:hover,.report-card:hover,.list-item:hover,.payment-line:hover,.stage-board:hover,.dashboard-shortcut:hover,.shortcut-card:hover,.alert-card:hover,.record-card:hover{
+  transform:translateY(-5px) rotateX(1deg)!important;border-color:#ff8298!important;
+  box-shadow:0 18px 0 #080e19,0 27px 38px #000b,0 0 22px #ff456426,inset 0 1px 0 #ffffff48!important;
+ }
+}
+@media(hover:none){
+ .panel:active,.stat:active,.service-card:active,.payment-card:active,.sale-card:active,.stock-card:active,.expense-card:active,.report-card:active,.list-item:active,.payment-line:active{
+  transform:translateY(-2px) scale(.99)!important;filter:brightness(1.12);
+ }
+}
+@media(max-width:700px){
+ .service-card,.sale-card,.payment-card,.stock-card,.expense-card,.report-card{border-radius:17px!important}
+ .stat{min-height:116px}
+}
+@media(prefers-reduced-motion:reduce){
+ .panel,.stat,.service-card,.payment-card,.sale-card,.stock-card,.expense-card,.report-card,.list-item,.payment-line,.stage-board,.dashboard-shortcut,.shortcut-card,.alert-card,.record-card{transition:none!important}
+}
+
 </style>
 </head>
 <body class="auth-open">
