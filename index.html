@@ -969,7 +969,7 @@ function serviceForm(id){
       description:String(fd.get('description')||'').trim(),
       reportedIssue:String(fd.get('description')||'').trim(),
       date:s?.date||today(),
-      total,pieceCost:Number(s?.pieceCost||0),entry,
+      total,entry,
       dueDate:installments[0]?.dueDate||'',
       paymentPlan:plan,installments,
       status:s?.status||'Recebido',
