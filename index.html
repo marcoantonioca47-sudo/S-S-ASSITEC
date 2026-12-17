@@ -990,6 +990,7 @@ function serviceForm(id){
     }
     save();closeModal();render();toast(s?'Serviço atualizado.':'Novo serviço cadastrado.');
   });
+  $('#serviceStockItems')?.addEventListener('change',e=>{const checkbox=e.target.closest('input[type="checkbox"][name^="stockUse_"]');if(!checkbox)return;const quantity=checkbox.closest('.field')?.querySelector('input[type="number"]');if(quantity){quantity.disabled=!checkbox.checked;if(checkbox.checked&&(!Number(quantity.value)||Number(quantity.value)<1))quantity.value='1'}});
   const planSelect=$('#modalBody [name="paymentPlan"]');
   const cashBox=$('#cashPaymentFields'),installBox=$('#installmentFields');
   const countSelect=$('#installmentCount'),rows=$('#installmentRows');
