@@ -961,7 +961,7 @@ function serviceForm(id){
     }
     const previousItems=Array.isArray(s?.stockItems)?s.stockItems:(s?.stockItemId?[{stockItemId:s.stockItemId,quantity:Number(s.stockQuantity||0)}]:[]);const previousMap=new Map(previousItems.map(p=>[p.stockItemId,Number(p.quantity||0)]));const selectedItems=[];for(const item of data.stock||[]){const checked=fd.get('stockUse_'+item.id)==='on';const qty=Math.max(0,Math.floor(Number(fd.get('stockQty_'+item.id)||0)));if(checked){if(!qty){toast('Informe uma quantidade válida para '+item.name+'.');return}const available=Number(item.quantity||0)+(previousMap.get(item.id)||0);if(qty>available){toast('Estoque insuficiente para '+item.name+'. Disponível para este serviço: '+available+'.');return}selectedItems.push({stockItemId:item.id,itemName:item.name,quantity:qty,cost:Number(item.cost||0)})}}
     const obj={
-      stockItems:selectedItems,stockItemId:selectedItems[0]?.stockItemId||'',stockQuantity:selectedItems[0]?.quantity||0,pieceCost:selectedItems.length?selectedItems.reduce((sum,p)=>sum+Number(p.cost||0)*Number(p.quantity||0),0):Number(s?.pieceCost||0),
+      stockItems:selectedItems,stockItemId:selectedItems[0]?.stockItemId||'',stockQuantity:selectedItems[0]?.quantity||0,pieceCost:selectedItems.length?selectedItems.reduce((sum,p)=>sum+Number(p.cost||0)*Number(p.quantity||0),0):(previousItems.length?0:Number(s?.pieceCost||0)),
       clientName:String(fd.get('clientName')||'').trim(),
       clientPhone:String(fd.get('clientPhone')||'').trim(),
       device:'Celular',
@@ -979,7 +979,7 @@ function serviceForm(id){
     };
     if(!obj.clientName||!obj.brand||!obj.description){toast('Preencha cliente, marca do aparelho e serviço.');return}
     if(s){
-      const oldStatus=s.status;for(const previousItem of previousItems){const previous=(data.stock||[]).find(x=>x.id===previousItem.stockItemId);const qty=Number(previousItem.quantity||0);if(previous&&qty>0){previous.quantity=Number(previous.quantity||0)+qty;data.stockMovements.push({id:uid(),stockId:previous.id,itemName:previous.name,type:'Entrada',quantity:qty,note:'Estorno ao editar serviço '+clientName(s),date:today()})}}for(const usedItem of selectedItems){const stockItem=(data.stock||[]).find(x=>x.id===usedItem.stockItemId);if(stockItem){stockItem.quantity=Number(stockItem.quantity||0)-usedItem.quantity;data.stockMovements.push({id:uid(),stockId:stockItem.id,itemName:stockItem.name,type:'Saída',quantity:usedItem.quantity,note:'Peça vinculada ao serviço de '+obj.clientName,date:today()})}}Object.assign(s,obj);
+      const oldStatus=s.status;const selectedMap=new Map(selectedItems.map(p=>[p.stockItemId,p]));const affectedIds=new Set([...previousMap.keys(),...selectedMap.keys()]);for(const stockId of affectedIds){const stockItem=(data.stock||[]).find(x=>x.id===stockId);if(!stockItem)continue;const before=Number(previousMap.get(stockId)||0);const after=Number(selectedMap.get(stockId)?.quantity||0);const delta=after-before;if(delta===0)continue;stockItem.quantity=Math.max(0,Number(stockItem.quantity||0)-delta);data.stockMovements.push({id:uid(),stockId:stockItem.id,itemName:stockItem.name,type:delta>0?'Saída':'Entrada',quantity:Math.abs(delta),note:(delta>0?'Peças adicionais vinculadas ao serviço de ':'Devolução de peça retirada do serviço de ')+obj.clientName,date:today()})}Object.assign(s,obj);
       if(oldStatus!==s.status)addServiceEvent(s,'Etapa alterada',oldStatus+' → '+s.status,s.status);
       addServiceEvent(s,'Dados do serviço atualizados','Cadastro e condições de pagamento atualizados.',s.status);
     }else{
